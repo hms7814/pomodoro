@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Timer</title>
+  <!-- To run: python3 -m http.server 8000 then open http://localhost:8000 -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1 class="app-title">Pomodoro</h1>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Open settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <nav class="mode-tabs" role="tablist">
+      <button class="tab active" data-mode="pomodoro" role="tab" aria-selected="true">Pomodoro</button>
+      <button class="tab" data-mode="shortBreak" role="tab" aria-selected="false">Short Break</button>
+      <button class="tab" data-mode="longBreak" role="tab" aria-selected="false">Long Break</button>
+    </nav>
+
+    <main class="timer-area">
+      <div class="timer-ring">
+        <svg class="ring-svg" viewBox="0 0 200 200">
+          <circle class="ring-track" cx="100" cy="100" r="88"/>
+          <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="88"/>
+        </svg>
+        <div class="timer-display" id="timerDisplay" aria-live="polite" aria-label="Time remaining">25:00</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" id="startPauseBtn">Start</button>
+        <button class="btn-secondary" id="resetBtn" title="Reset timer" aria-label="Reset timer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 .49-3.36"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="popout-btn" id="popoutBtn" title="Pop out timer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"/>
+          <polyline points="9 21 3 21 3 15"/>
+          <line x1="21" y1="3" x2="14" y2="10"/>
+          <line x1="3" y1="21" x2="10" y2="14"/>
+        </svg>
+        Pop Out
+      </button>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <section class="settings-section">
+        <h3>Timer Durations (minutes)</h3>
+        <div class="settings-row">
+          <label for="durPomodoro">Pomodoro</label>
+          <input type="number" id="durPomodoro" min="1" max="99" value="25" />
+        </div>
+        <div class="settings-row">
+          <label for="durShortBreak">Short Break</label>
+          <input type="number" id="durShortBreak" min="1" max="99" value="5" />
+        </div>
+        <div class="settings-row">
+          <label for="durLongBreak">Long Break</label>
+          <input type="number" id="durLongBreak" min="1" max="99" value="15" />
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Alarm Sound</h3>
+        <div class="settings-row">
+          <label for="soundPicker">Sound</label>
+          <select id="soundPicker">
+            <option value="bell">Bell</option>
+            <option value="beep">Digital Beep</option>
+            <option value="chime">Chime</option>
+            <option value="silent">Silent</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <label for="volumeSlider">Volume</label>
+          <div class="slider-wrap">
+            <input type="range" id="volumeSlider" min="0" max="100" value="70" />
+            <span id="volumeLabel">70%</span>
+          </div>
+        </div>
+        <button class="btn-test" id="testSoundBtn">Test Sound</button>
+      </section>
+
+      <div class="modal-footer">
+        <button class="btn-primary" id="saveSettingsBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden video for PiP -->
+  <video id="pipVideo" muted playsinline style="display:none;"></video>
+
+  <script src="app.js"></script>
+</body>
+</html>
